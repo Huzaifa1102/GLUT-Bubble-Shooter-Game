@@ -463,22 +463,15 @@ void ReadImage(string imgname, vector<unsigned char> &imgArray) {
 		//imgArray[i][j] = img[k++];
 	}
 }
-void ReadWords(string filename, string * dictionary) {
+int ReadWords(const string &filename, string *dictionary, int capacity) {
+	ifstream input(filename);
+	if (!input || capacity <= 0) return 0;
 
 	string word;
-	int i = 0;
-	ifstream ifile;
-	ifile.open("words_alpha.txt");
-
-	if (ifile.is_open()) {
-		while (!ifile.eof()) {
-
-			ifile >> word;
-			dictionary[i] = word;
-			i++;
-
-		}
+	int count = 0;
+	while (input >> word) {
+		if (count == capacity) return -1; // caller's buffer is too small
+		dictionary[count++] = word;
 	}
-	ifile.close();
-
+	return count;
 }

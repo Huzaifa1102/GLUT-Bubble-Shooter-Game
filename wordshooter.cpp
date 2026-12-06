@@ -13,6 +13,7 @@
 #include <string>
 #include <cmath>
 #include <fstream>
+#include <unordered_set>
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_mixer.h>
 #include "util.h"
@@ -48,6 +49,7 @@ bool wpop = true; //bool for chcking words.
 
 string *dictionary;
 int dictionarysize = 369646.; //the amount of words in the dictionary.
+unordered_set<string> dictionaryWords;
 #define KEY_ESC 27 // A
 
 // 20,30,30
@@ -552,10 +554,8 @@ void Timer(int m)
                             if (cbub[row2][col2] != ' ') //if there is an ascii there instead of a space
                             {
                                 wr += cbub[row2][col2]; //increment the string.
-                                for (int i = 0; i < dictionarysize; i++) //loop checking throughout the whole dictionary.
+                                if (dictionaryWords.count(wr))
                                 {
-                                    if (dictionary[i] == wr) //if the string word matches with the dictionary word
-                                    {
                                         score += wr.size(); //increment the score with the amount of characters in the word
                                         wpop = false; //false the pop bool
                                         {
@@ -564,8 +564,6 @@ void Timer(int m)
                                         frite << wr << "\n" ; //outputting the word.
                                         frite.close(); //closing the file.
                                         }
-                                        break;
-                                    }
                                 }
                             }
                             else
@@ -583,10 +581,8 @@ void Timer(int m)
                             if (cbub[row2][col2] != ' ') //if there is an ascii there instead of a space
                             {
                                 wr2 += cbub[row2][col2]; //increment the string.
-                                for (int i = 0; i < dictionarysize; i++) //loop checking throughout the whole dictionary.
+                                if (dictionaryWords.count(wr2))
                                 {
-                                    if (dictionary[i] == wr2) //if the string word matches with the dictionary word
-                                    {
                                         score += wr2.size(); //increment the score with the amount of characters in the word
                                         wpop = false; //false the pop bool
                                         {
@@ -595,8 +591,6 @@ void Timer(int m)
                                         frite << wr2 << "\n" ; //outputting the word.
                                         frite.close();  //closing the file.
                                         }
-                                        break;
-                                    }
                                 }
                             }
                             else
@@ -658,7 +652,22 @@ int main(int argc, char *argv[])
 
     // Dictionary for matching the words. It contains the 370099 words.
     dictionary = new string[dictionarysize];
-    ReadWords("words_alpha.txt", dictionary); // dictionary is an array of strings
+    const int loadedWordCount = ReadWords("words_alpha.txt", dictionary, dictionarysize);
+    if (loadedWordCount < 0)
+    {
+        cerr << "words_alpha.txt contains more entries than the configured dictionary capacity." << endl;
+        delete[] dictionary;
+        return 1;
+    }
+    if (loadedWordCount == 0)
+    {
+        cerr << "Could not load words_alpha.txt or the file is empty." << endl;
+        delete[] dictionary;
+        return 1;
+    }
+    dictionarysize = loadedWordCount;
+    for (int i = 0; i < dictionarysize; ++i)
+        if (!dictionary[i].empty()) dictionaryWords.insert(dictionary[i]);
     // print first 5 words from the dictionary
     for (int i = 0; i < 5; ++i)
         cout << " word " << i << " =" << dictionary[i] << endl;
